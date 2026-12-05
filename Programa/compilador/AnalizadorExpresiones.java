@@ -78,7 +78,8 @@ public class AnalizadorExpresiones {
     /*
      * cargar - Usa una variable, un elemento de arreglo o una llamada como VALOR.
      *          (producciones: base ::= valor, expr_booleana ::= valor, parametro_write)
-     * REGLAS  : un arreglo sin indice no se puede usar como valor.
+     * REGLAS  : - un arreglo sin indice no se puede usar como valor.
+     *           - una variable debe estar inicializada antes de usarse (TablaSemantica).
      * SALIDA  : Expr con el valor cargado en un temporal: t1 = x   o   t2 = arr[t1]
      * NOTA    : las llamadas a funcion (simbolo == null) pasan tal cual: su codigo
      *           (param / call) lo arma la Persona A en TablaSemantica.llamarFuncion.
@@ -92,6 +93,7 @@ public class AnalizadorExpresiones {
             return Expr.error(valor.linea, valor.columna);
         }
         if (valor.simbolo == null) return valor;
+        tabla.verificarInicializada(valor.simbolo, valor.linea, valor.columna);
 
         Expr resultado = new Expr(valor.tipo, valor.linea, valor.columna);
         resultado.simbolo = valor.simbolo;
@@ -111,11 +113,13 @@ public class AnalizadorExpresiones {
 
     /*
      * aritmetica - Operacion binaria a op b con op en + - * / // % ^.
-     *              (producciones: expr_arit, termino, residuo, factor)
+     *              (producciones: expr_arit, termino, suma, factor)
      * REGLAS  : - los dos operandos deben ser int o float, y del MISMO tipo.
-     *           - + - * / : el resultado es del tipo de los operandos (/ es entera con int
-     *             y decimal con float).
-     *           - // y %  : solo int.
+     *           - + - *   : el resultado es del tipo de los operandos.
+     *           - /       : division DECIMAL, el resultado siempre es float
+     *                       (5 / 2 da 2.5 aunque los operandos sean int).
+     *           - //      : division ENTERA, solo int y el resultado es int.
+     *           - %       : solo int.
      *           - ^       : solo int y el exponente no puede ser un literal negativo.
      * SALIDA  : Expr con t3 = t1 op t2, o ERROR si los tipos no son validos.
      */
@@ -143,7 +147,9 @@ public class AnalizadorExpresiones {
                     + derecha.valorLiteral);
             return Expr.error(linea, columna);
         }
-        return operacion(a, izquierda, operador, derecha, linea, columna);
+        // la division decimal siempre devuelve float, la entera (//) devuelve int
+        Tipo resultado = operador.equals("/") ? Tipo.FLOAT : a;
+        return operacion(resultado, izquierda, operador, derecha, linea, columna);
     }
 
     /* operacion - Junta el codigo de los dos operandos y agrega t = a op b */
@@ -159,7 +165,8 @@ public class AnalizadorExpresiones {
     /*
      * incremento - x++ o x-- (despues del operando).
      *              (producciones: base y for_update)
-     * REGLAS  : x debe ser una variable o parametro int o float (no arreglo ni funcion).
+     * REGLAS  : x debe ser una variable o parametro int o float (no arreglo ni funcion)
+     *           y ya debe tener un valor (se lee antes de sumarle o restarle 1).
      * SALIDA  : Expr cuyo valor es el de x ANTES de cambiar:
      *               t1 = x
      *               t2 = t1 + 1
@@ -177,6 +184,7 @@ public class AnalizadorExpresiones {
                     + nombre + "' es " + variable.tipo);
             return Expr.error(linea, columna);
         }
+        tabla.verificarInicializada(variable.simbolo, linea, columna);
         String uno = variable.tipo == Tipo.FLOAT ? "1.0" : "1";
         String simbolo = operador.equals("++") ? "+" : "-";
         Expr resultado = new Expr(variable.tipo, linea, columna);
@@ -274,6 +282,7 @@ public class AnalizadorExpresiones {
                     + "'; use un indice ʃ: :ʅ");
             return resultado;
         }
+        tabla.marcarInicializada(destino.simbolo);   // desde aqui la variable ya tiene valor
         if (hayError(valor)) return resultado;
         if (!Tipo.asignable(destino.tipo, valor.tipo)) {
             error(linea, columna, "no se puede asignar un valor " + valor.tipo + " a '" + nombre(destino)
@@ -292,16 +301,25 @@ public class AnalizadorExpresiones {
     }
 
     /*
-     * declaracion - Codigo del valor inicial de un "val" (los tipos ya los valido
+     * declaracion - Codigo intermedio de un "val": primero la declaracion de la variable y
+     *               despues su valor inicial (los tipos ya los valido
      *               TablaSemantica.declararVariable).
      *               (producciones: declaracion y for_init)
-     * SALIDA  : - escalar con valor:  codigo del valor y  x = t1
+     * ENTRADA : tipo, nombre y lo que vino despues del nombre (InfoDeclaracion).
+     * SALIDA  : - la declaracion, con el ambito y el tipo, igual que los parametros
+     *             (param_int a):
+     *                 global_int x        (variable global)
+     *                 local_float y       (variable local de una funcion o de principal)
+     *                 local_int arr[5]    (arreglo, con su tamano)
+     *           - escalar con valor:  codigo del valor y  x = t1
      *           - arreglo con valores: cada valor y  arr[0] = t1, arr[1] = t2, ...
-     *           - sin valor inicial:   lista vacia.
      */
-    public List<String> declaracion(String nombre, InfoDeclaracion info) {
+    public List<String> declaracion(Tipo tipo, String nombre, InfoDeclaracion info) {
         List<String> resultado = new ArrayList<>();
         if (info == null) return resultado;
+        String ambito = tabla.enGlobal() ? "global_" : "local_";
+        String tipoTexto = tipo == null ? "?" : tipo.nombre;
+        resultado.add(ambito + tipoTexto + " " + nombre + (info.esArreglo ? "[" + info.tamano + "]" : ""));
         if (!info.esArreglo) {
             if (info.inicial != null) {
                 resultado.addAll(codigo(info.inicial));
@@ -331,6 +349,7 @@ public class AnalizadorExpresiones {
                     + "'; use un indice ʃ: :ʅ");
             return resultado;
         }
+        tabla.marcarInicializada(destino.simbolo);   // read le da un valor a la variable
         Tipo tipo = destino.tipo;
         if (tipo != Tipo.INT && tipo != Tipo.FLOAT && tipo != Tipo.CHAR) {
             error(linea, columna, "read solo puede leer int, float o char, pero '" + nombre(destino) + "' es " + tipo);
@@ -454,8 +473,19 @@ public class AnalizadorExpresiones {
     }
 
     /*
-     * para - Codigo de un for: igual que el while, pero con la inicializacion antes de
-     *        la condicion y la actualizacion al final del cuerpo.
+     * para - Codigo de un for, con la misma plantilla del for (E1; E2; E3) S de C:
+     *              E1                       (una sola vez)
+     *          L_inicio:
+     *              E2 en t                  (antes de cada vuelta, tambien la primera)
+     *              if t goto L_cuerpo
+     *              goto L_fin
+     *          L_cuerpo:
+     *              S                        (un break dentro de S es goto L_fin)
+     *              E3                       (al final de cada vuelta)
+     *              goto L_inicio
+     *          L_fin:
+     *        Si E2 esta vacia (condicion == null) el ciclo es infinito, como for (;;) en C:
+     *        no se evalua nada y se pasa directo al cuerpo.
      *        (produccion: ciclo_for)
      */
     public List<String> para(Ciclo ciclo, List<String> inicio, Expr condicion, List<String> actualizacion,
@@ -463,9 +493,11 @@ public class AnalizadorExpresiones {
         List<String> resultado = new ArrayList<>();
         if (inicio != null) resultado.addAll(inicio);
         resultado.add(ciclo.inicio + ":");
-        resultado.addAll(codigo(condicion));
-        resultado.add("if " + dir(condicion) + " goto " + ciclo.cuerpo);
-        resultado.add("goto " + ciclo.fin);
+        if (condicion != null) {
+            resultado.addAll(codigo(condicion));
+            resultado.add("if " + dir(condicion) + " goto " + ciclo.cuerpo);
+            resultado.add("goto " + ciclo.fin);
+        }
         resultado.add(ciclo.cuerpo + ":");
         if (cuerpo != null) resultado.addAll(cuerpo);
         if (actualizacion != null) resultado.addAll(actualizacion);

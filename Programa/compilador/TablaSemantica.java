@@ -105,6 +105,9 @@ public class TablaSemantica {
  
     /* Nombre del ambito actual */
     public String ambitoActual() { return pila.peek().nombre; }
+
+    /* true si estamos en el ambito global (fuera de toda funcion): ahi se declaran las globales */
+    public boolean enGlobal() { return pila.size() == 1; }
  
     // ======================================================================
     // Declarar y buscar
@@ -203,7 +206,10 @@ public class TablaSemantica {
         for (Simbolo parametro : parametros) funcion.parametros.add(parametro.tipo);
         declarar(funcion);
         abrirAmbito("funcion " + nombre);
-        for (Simbolo parametro : parametros) declarar(parametro);
+        for (Simbolo parametro : parametros) {
+            parametro.inicializado = true;      // su valor llega en la llamada
+            declarar(parametro);
+        }
         funcionActual = funcion;
         encontroReturn = false;
         profundidadCiclos = 0;
@@ -300,6 +306,7 @@ public class TablaSemantica {
         if (info.esArreglo) {
             Simbolo arreglo = new Simbolo(nombre, tipo, Simbolo.Categoria.ARREGLO, linea, columna);
             arreglo.tamano = info.tamano;
+            arreglo.inicializado = true;        // los elementos no se revisan uno por uno
             declarar(arreglo);
             if (info.tamano <= 0)
                 error(info.lineaTamano, info.columnaTamano, "el tamano del arreglo '" + nombre
@@ -316,7 +323,9 @@ public class TablaSemantica {
                 }
             }
         } else {
-            declarar(new Simbolo(nombre, tipo, Simbolo.Categoria.VARIABLE, linea, columna));
+            Simbolo variable = new Simbolo(nombre, tipo, Simbolo.Categoria.VARIABLE, linea, columna);
+            variable.inicializado = info.inicial != null;
+            declarar(variable);
             if (info.inicial != null && !Tipo.asignable(tipo, info.inicial.tipo))
                 error(info.lineaInicial, info.columnaInicial, "no se puede asignar un valor " + info.inicial.tipo
                         + " a la variable '" + nombre + "' de tipo " + tipo);
@@ -428,6 +437,33 @@ public class TablaSemantica {
         return resultado;
     }
  
+    // ======================================================================
+    // Inicializacion de variables
+    // ======================================================================
+
+    /*
+     * verificarInicializada - Revisa que una variable que se usa como VALOR ya tenga valor.
+     *                         (la llaman AnalizadorExpresiones.cargar e incremento)
+     * ENTRADA : el simbolo usado y la posicion del uso.
+     * REGLAS  : se sigue el orden del texto: la variable debe tener un valor inicial, o una
+     *           asignacion o un read ANTES de la linea donde se usa. Los parametros y los
+     *           arreglos siempre cuentan como inicializados.
+     */
+    public void verificarInicializada(Simbolo simbolo, int linea, int columna) {
+        if (simbolo == null || simbolo.inicializado || simbolo.esArreglo()) return;
+        error(linea, columna, "la variable '" + simbolo.nombre + "' se usa sin haber sido inicializada"
+                + " (no tiene valor inicial ni una asignacion antes de esta linea)");
+        simbolo.inicializado = true;   // se reporta solo el primer uso, para no repetir el error
+    }
+
+    /*
+     * marcarInicializada - La variable recibio un valor (asignacion, read, ++ o --).
+     * ENTRADA : el simbolo destino (puede ser null si hubo un error antes).
+     */
+    public void marcarInicializada(Simbolo simbolo) {
+        if (simbolo != null) simbolo.inicializado = true;
+    }
+
     /* Posicion de una expresion, o la de respaldo si la expresion no la tiene */
     private int posLinea(Expr expresion, int respaldo) {
         return (expresion != null && expresion.linea > 0) ? expresion.linea : respaldo;
