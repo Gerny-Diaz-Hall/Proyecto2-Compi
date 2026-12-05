@@ -34,6 +34,14 @@ public class Simbolo {
     /* Nombre del ambito donde se declaro (lo llena TablaSemantica al declarar) */
     public String ambito = "";
 
+    /*
+     * true si la variable ya tiene un valor: se declaro con valor inicial, se le asigno
+     * algo, se leyo con read o es un parametro. Si se usa como valor estando en false,
+     * TablaSemantica.verificarInicializada reporta el error. Los arreglos no se revisan
+     * elemento por elemento, por eso siempre quedan en true.
+     */
+    public boolean inicializado = false;
+
     public Simbolo(String nombre, Tipo tipo, Categoria categoria, int linea, int columna) {
         this.nombre = nombre;
         this.tipo = tipo;

@@ -100,7 +100,8 @@ non terminal funciones, funcion;
 non terminal List<String> return_stmt;
 non terminal List<String> declaracion, bloque, sentencias, sentencia, funcion_io;
 non terminal List<String> estructura_control, si_condicional, bloque_else;
-non terminal List<String> ciclo_while, ciclo_for, for_init, for_update, break_stmt;
+non terminal List<String> ciclo_while, ciclo_for, for_init, for_update, sentencia_simple, break_stmt;
+non terminal Expr for_condicion;
 non terminal List<String> asignacion_var, sentencia_expr;
 non terminal Expr condicion;
 non terminal Rama bloque_elif;
@@ -118,7 +119,7 @@ non terminal ArrayList<Expr> lista_valores;
 non terminal Expr acceso_arreglo, variable, valor, llamada_funcion, parametro_write;
 non terminal Expr expr_general, expr_grupo, expr_booleana;
 non terminal Expr expr_relacional, expr_comparable, grupo, expr_logica;
-non terminal Expr expr_arit, termino, residuo, factor, base;
+non terminal Expr expr_arit, termino, suma, factor, base;
 non terminal Expr numero_con_signo;
 non terminal String op_rel, entero, flotante, caracter, cadena, booleano;
 
@@ -134,7 +135,8 @@ programa ::=
     | funciones
     ;
 
-// el codigo de los valores iniciales de las globales va a la seccion "global:" del archivo
+// la declaracion de cada global (global_int x) y el codigo de su valor inicial
+// van a la seccion "global:" del archivo
 globales ::=
     globales declaracion:codigo     {: gen().agregarGlobal(codigo); :}
     | declaracion:codigo            {: gen().agregarGlobal(codigo); :}
@@ -150,7 +152,7 @@ principal ::=
     VOID:inicio PRINCIPAL PAREN_ABRE PAREN_CIERRA
         {: tabla().entrarPrincipal(inicioleft, inicioright); :}
     bloque:cuerpo
-        {: gen().agregarFuncion(Tipo.VOID, "principal", cuerpo); tabla().salirFuncion(); :}
+        {: gen().agregarFuncion(Tipo.VOID, "principal", new ArrayList<Simbolo>(), cuerpo); tabla().salirFuncion(); :}
     ;
 
 /* ==================================
@@ -228,10 +230,10 @@ numero_con_signo ::=
 declaracion ::=
     VAL tipo_numerico:tipo IDENTIFICADOR:nombre resto_numerico:resto
         {: tabla().declararVariable(tipo, nombre, nombreleft, nombreright, resto);
-           RESULT = expr().declaracion(nombre, resto); :}
+           RESULT = expr().declaracion(tipo, nombre, resto); :}
     | VAL tipo_otro:tipo IDENTIFICADOR:nombre resto_escalar:resto
         {: tabla().declararVariable(tipo, nombre, nombreleft, nombreright, resto);
-           RESULT = expr().declaracion(nombre, resto); :}
+           RESULT = expr().declaracion(tipo, nombre, resto); :}
     ;
 
 resto_escalar ::=
@@ -303,11 +305,11 @@ funcion ::=
     tipo_retorno:tipo IDENTIFICADOR:nombre PAREN_ABRE parametros:listaParametros PAREN_CIERRA
         {: tabla().entrarFuncion(tipo, nombre, nombreleft, nombreright, listaParametros); :}
     bloque:cuerpo
-        {: gen().agregarFuncion(tipo, nombre, cuerpo); tabla().salirFuncion(); :}
+        {: gen().agregarFuncion(tipo, nombre, listaParametros, cuerpo); tabla().salirFuncion(); :}
     | tipo_retorno:tipo IDENTIFICADOR:nombre PAREN_ABRE PAREN_CIERRA
         {: tabla().entrarFuncion(tipo, nombre, nombreleft, nombreright, new ArrayList<Simbolo>()); :}
     bloque:cuerpo
-        {: gen().agregarFuncion(tipo, nombre, cuerpo); tabla().salirFuncion(); :}
+        {: gen().agregarFuncion(tipo, nombre, new ArrayList<Simbolo>(), cuerpo); tabla().salirFuncion(); :}
     // principal puede ir en cualquier posicion entre las funciones;
     // que haya exactamente uno se valida en la fase semantica
     | principal
@@ -407,10 +409,25 @@ ciclo_while ::=
         {: tabla().salirCiclo(); RESULT = expr().mientras(ciclo, si, cuerpo); :}
     ;
 
+/* ==========================
+ * for, igual que el for de C:   for (E1; E2; E3) S
+ * ==========================
+ * Aqui se escribe   for є: E1 » E2 » E3 :э ¿: ... :?
+ *   E1 (for_init)      se ejecuta UNA vez antes del ciclo. Puede ser una declaracion
+ *                      (val int i Ͱ 0  o  val int i), una asignacion (i Ͱ 0), cualquier
+ *                      expresion, o quedar vacia.
+ *   E2 (for_condicion) se evalua ANTES de cada vuelta, tambien antes de la primera.
+ *                      Debe ser boolean. Si se deja vacia el ciclo es infinito (igual que
+ *                      en C) y solo se sale con break o return.
+ *   E3 (for_update)    se ejecuta al FINAL de cada vuelta, despues del cuerpo. Puede ser
+ *                      una asignacion, cualquier expresion (i++, a + b) o quedar vacia.
+ * Las variables declaradas en E1 solo existen dentro del for (ambito "for N").
+ * Un break sale del for sin ejecutar E3. Los dos » siempre van, aunque las partes esten
+ * vacias, como los ; de C:  for є: » » :э  es  for (;;). */
 ciclo_for ::=
-    inicio_for:ciclo PAREN_ABRE for_init:inicio FIN_SENT:fin expr_booleana:si FIN_SENT for_update:actualizacion PAREN_CIERRA bloque:cuerpo
+    inicio_for:ciclo PAREN_ABRE for_init:inicio FIN_SENT for_condicion:si FIN_SENT for_update:actualizacion PAREN_CIERRA bloque:cuerpo
         {: tabla().salirCiclo(); tabla().cerrarAmbito();
-           RESULT = expr().para(ciclo, inicio, expr().condicion(si, finleft, finright), actualizacion, cuerpo); :}
+           RESULT = expr().para(ciclo, inicio, si, actualizacion, cuerpo); :}
     | inicio_for PAREN_ABRE error PAREN_CIERRA bloque
         {: tabla().salirCiclo(); tabla().cerrarAmbito(); gen().cerrarCiclo(); RESULT = vacio(); :}
     ;
@@ -419,18 +436,38 @@ for_init ::=
     VAL tipo_dato:tipo IDENTIFICADOR:nombre ASIGNACION:asignacion expr_general:valor
         {: InfoDeclaracion info = InfoDeclaracion.escalar(valor, asignacionleft, asignacionright);
            tabla().declararVariable(tipo, nombre, nombreleft, nombreright, info);
-           RESULT = expr().declaracion(nombre, info); :}
-    | variable:destino ASIGNACION:asignacion expr_general:valor
-        {: RESULT = expr().asignacion(destino, valor, asignacionleft, asignacionright); :}
+           RESULT = expr().declaracion(tipo, nombre, info); :}
+    | VAL tipo_dato:tipo IDENTIFICADOR:nombre
+        {: InfoDeclaracion info = InfoDeclaracion.escalar(null, nombreleft, nombreright);
+           tabla().declararVariable(tipo, nombre, nombreleft, nombreright, info);
+           RESULT = expr().declaracion(tipo, nombre, info); :}
+    | sentencia_simple:codigo
+        {: RESULT = codigo; :}
+    |
+        {: RESULT = vacio(); :}
+    ;
+
+// E2: condicion boolean, o null si esta vacia (ciclo infinito)
+for_condicion ::=
+    expr_booleana:si
+        {: RESULT = expr().condicion(si, sileft, siright); :}
+    |
+        {: RESULT = null; :}
     ;
 
 for_update ::=
+    sentencia_simple:codigo
+        {: RESULT = codigo; :}
+    |
+        {: RESULT = vacio(); :}
+    ;
+
+// asignacion o expresion sin el » final: lo que pueden tener E1 y E3 del for
+sentencia_simple ::=
     variable:destino ASIGNACION:asignacion expr_general:valor
         {: RESULT = expr().asignacion(destino, valor, asignacionleft, asignacionright); :}
-    | IDENTIFICADOR:nombre INC:operador
-        {: RESULT = expr().incremento(nombre, operador, nombreleft, nombreright).codigo; :}
-    | IDENTIFICADOR:nombre DEC:operador
-        {: RESULT = expr().incremento(nombre, operador, nombreleft, nombreright).codigo; :}
+    | expr_general:expresion
+        {: RESULT = vacio(); if (expresion != null) RESULT.addAll(expresion.codigo); :}
     ;
 
 break_stmt ::=
@@ -503,28 +540,38 @@ expr_logica ::=
 /* ==========================
  * aritmeticas y precedencia
  * ==========================
+ * La precedencia es la del enunciado (Anexo I, inciso g), de MAYOR a menor:
+ *   i.   ^           (factor)
+ *   ii.  + -         (suma)
+ *   iii. * / //      (termino)
+ *   iv.  %           (expr_arit)
+ * Entre mas abajo esta la regla, mas precedencia tiene su operador, porque el parser
+ * ascendente la reduce primero. Ejemplos:
+ *   2 + 3 * 4   se agrupa como  (2 + 3) * 4
+ *   a // 2 % 3  se agrupa como  (a // 2) % 3
+ * Todos son asociativos por la izquierda menos ^, que es por la derecha (2 ^ 3 ^ 2 = 2 ^ 9).
  * Todas las binarias usan expr().aritmetica, que valida los tipos segun el operador
  * y genera  t3 = t1 op t2. */
 expr_arit ::=
-    expr_arit:izquierda SUMA:operador termino:derecha
-        {: RESULT = expr().aritmetica(operador, izquierda, derecha, operadorleft, operadorright); :}
-    | expr_arit:izquierda RESTA:operador termino:derecha
+    expr_arit:izquierda MOD:operador termino:derecha
         {: RESULT = expr().aritmetica(operador, izquierda, derecha, operadorleft, operadorright); :}
     | termino:expresion         {: RESULT = expresion; :}
     ;
 
 termino ::=
-    termino:izquierda MULT:operador residuo:derecha
+    termino:izquierda MULT:operador suma:derecha
         {: RESULT = expr().aritmetica(operador, izquierda, derecha, operadorleft, operadorright); :}
-    | termino:izquierda DIV:operador residuo:derecha
+    | termino:izquierda DIV:operador suma:derecha
         {: RESULT = expr().aritmetica(operador, izquierda, derecha, operadorleft, operadorright); :}
-    | termino:izquierda DIV_ENT:operador residuo:derecha
+    | termino:izquierda DIV_ENT:operador suma:derecha
         {: RESULT = expr().aritmetica(operador, izquierda, derecha, operadorleft, operadorright); :}
-    | residuo:expresion         {: RESULT = expresion; :}
+    | suma:expresion            {: RESULT = expresion; :}
     ;
 
-residuo ::=
-    residuo:izquierda MOD:operador factor:derecha
+suma ::=
+    suma:izquierda SUMA:operador factor:derecha
+        {: RESULT = expr().aritmetica(operador, izquierda, derecha, operadorleft, operadorright); :}
+    | suma:izquierda RESTA:operador factor:derecha
         {: RESULT = expr().aritmetica(operador, izquierda, derecha, operadorleft, operadorright); :}
     | factor:expresion          {: RESULT = expresion; :}
     ;

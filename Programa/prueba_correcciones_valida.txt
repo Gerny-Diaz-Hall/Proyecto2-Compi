@@ -1,0 +1,84 @@
+| ===== PRUEBA DE LAS CORRECCIONES DE LA REVISION (VALIDA) =====
+| Este programa NO debe tener errores y debe generar codigo_intermedio.txt
+| Revisa: declaracion de globales, locales, arreglos y parametros en el 3D,
+| precedencia del enunciado, division decimal y el for con cualquier expresion en E3
+val int limite Ͱ 3 »
+val float promedio »
+val int datos ʃ:4:ʅ »
+
+float dividir є: int a, int b :э ¿:
+    return a / b »
+:?
+
+void principal є: :э ¿:
+    | precedencia del enunciado: ^, luego + -, luego * / //, y % de ultimo
+    val int p Ͱ 2 + 3 * 4 »
+    val int q Ͱ 10 // 3 % 2 »
+    val int r Ͱ 2 ^ 2 + 1 »
+
+    | division decimal (siempre float) y division entera (int)
+    val float mitad Ͱ 5 / 2 »
+    val float exacta Ͱ 7.5 / 2.5 »
+    val int entera Ͱ 7 // 2 »
+    promedio Ͱ dividir є: p, q :э »
+
+    | arreglo local con valores iniciales
+    val float notas ʃ:2:ʅ Ͱ ¿: 1.5, 2.5 :? »
+
+    | variable sin valor inicial que recibe valor antes de usarse
+    val int suma »
+    suma Ͱ 0 »
+
+    | for con declaracion en E1 e i++ en E3, con break
+    for є: val int i Ͱ 0 » ʃ: i :ʅ < ʃ: limite :ʅ » i++ :э ¿:
+        suma Ͱ suma + i »
+        datos ʃ: i :ʅ Ͱ suma »
+        if є: ʃ: suma :ʅ > ʃ: 10 :ʅ :э ¿:
+            break »
+        :?
+    :?
+
+    | for con asignacion en E1 y una asignacion en E3
+    val int j »
+    for є: j Ͱ 10 » ʃ: j :ʅ > ʃ: 0 :ʅ » j Ͱ j - 2 :э ¿:
+        write є: j :э »
+    :?
+
+    | for con una expresion en E3, como en el ejemplo del profesor
+    for є: val int k Ͱ 9 » ʃ: k :ʅ > ʃ: 0 :ʅ » k-- :э ¿:
+        write є: k :э »
+    :?
+
+    | for como en C con partes vacias: sin E1 y sin E3 (la variable ya existe)
+    val int n Ͱ 3 »
+    for є: » ʃ: n :ʅ > ʃ: 0 :ʅ » :э ¿:
+        n-- »
+    :?
+
+    | for infinito, como for (;;) en C: solo se sale con break
+    val int vueltas Ͱ 0 »
+    for є: » » :э ¿:
+        vueltas++ »
+        if є: ʃ: vueltas :ʅ >= ʃ: 5 :ʅ :э ¿:
+            break »
+        :?
+    :?
+
+    | declaracion sin valor en E1 y una expresion como E1
+    for є: val int m » ʃ: suma :ʅ > ʃ: 100 :ʅ » suma++ :э ¿:
+        m Ͱ 1 »
+    :?
+    for є: suma++ » ʃ: suma :ʅ < ʃ: 20 :ʅ » suma Ͱ suma + 5 :э ¿:
+        write є: suma :э »
+    :?
+
+    | for anidados: cada break sale solo de su propio for
+    for є: val int a Ͱ 0 » ʃ: a :ʅ < ʃ: 2 :ʅ » a++ :э ¿:
+        for є: val int b Ͱ 0 » ʃ: b :ʅ < ʃ: 2 :ʅ » b++ :э ¿:
+            break »
+        :?
+    :?
+
+    write є: mitad :э »
+    write є: promedio :э »
+:?

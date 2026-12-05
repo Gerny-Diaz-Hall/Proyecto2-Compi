@@ -1,0 +1,38 @@
+| ===== PRUEBA DE LAS CORRECCIONES DE LA REVISION (ERRORES) =====
+| Cada linea con error dice cual se espera. Las demas NO deben dar error.
+| Como hay errores, NO se debe generar codigo_intermedio.txt
+val int global_sin_valor »
+
+void principal є: :э ¿:
+    | division decimal: el resultado de / siempre es float
+    val int x Ͱ 5 / 2 »                       | ERROR: no se puede asignar float a int
+    val float y Ͱ 5.0 // 2.0 »                | ERROR: // solo acepta int
+    val float z Ͱ 5 / 2.0 »                   | ERROR: no se pueden mezclar int y float
+
+    | inicializacion: usar una variable antes de darle valor
+    val int a »
+    val int b Ͱ a + 1 »                       | ERROR: 'a' se usa sin haber sido inicializada
+    val int c »
+    c++ »                                     | ERROR: 'c' se usa sin haber sido inicializada
+    val float d »
+    write є: d :э »                           | ERROR: 'd' se usa sin haber sido inicializada
+    write є: global_sin_valor :э »            | ERROR: 'global_sin_valor' se usa sin haber sido inicializada
+    val int e »
+    read є: e :э »
+    write є: e :э »                           | correcto: read le dio valor a e
+    val int f »
+    f Ͱ 4 »
+    write є: f :э »                           | correcto: se le asigno antes
+
+    | for: la expresion de E3 tambien se valida
+    for є: val int i Ͱ 0 » ʃ: i :ʅ < ʃ: 3 :ʅ » i + 1.5 :э ¿:   | ERROR: no se pueden mezclar int y float
+        write є: i :э »
+    :?
+    for є: val int k Ͱ 0 » k » k++ :э ¿:                       | ERROR: la condicion del for debe ser boolean
+        write є: k :э »
+    :?
+    write є: k :э »                           | ERROR: 'k' solo existe dentro del for (como en C)
+    for є: val int w » ʃ: w :ʅ < ʃ: 3 :ʅ » w++ :э ¿:          | ERROR: 'w' se usa sin haber sido inicializada
+        write є: w :э »
+    :?
+:?

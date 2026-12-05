@@ -1,0 +1,81 @@
+==== TABLA DE SIMBOLOS SEMANTICA ====
+Informacion almacenada: nombre | categoria | tipo | posicion | tamano o firma
+
+[global]
+  numero          | VARIABLE  | int     | linea 2, columna 9
+  g               | VARIABLE  | int     | linea 3, columna 9
+  ff              | VARIABLE  | float   | linea 4, columna 11
+  func1           | FUNCION   | float   | linea 5, columna 8 | firma float func1(char, char)
+  _func2_         | FUNCION   | int     | linea 64, columna 6 | firma int _func2_(float, int)
+  _func3_         | FUNCION   | boolean | linea 69, columna 9 | firma boolean _func3_()
+  principal       | FUNCION   | void    | linea 75, columna 1 | firma void principal()
+
+  [funcion func1]
+    x22             | PARAMETRO | char    | linea 5, columna 22
+    x23             | PARAMETRO | char    | linea 5, columna 31
+
+    [bloque 1]
+      sss             | VARIABLE  | string  | linea 6, columna 13
+      letra           | VARIABLE  | char    | linea 7, columna 29
+      h               | VARIABLE  | float   | linea 7, columna 50
+      _miChar_        | VARIABLE  | char    | linea 12, columna 11
+      _x30_           | VARIABLE  | int     | linea 13, columna 10
+      _x40_           | VARIABLE  | boolean | linea 14, columna 14
+      _x50_           | ARREGLO   | int     | linea 15, columna 10 | tamano 2
+      _x502_          | ARREGLO   | float   | linea 17, columna 12 | tamano 4
+      _x503_          | VARIABLE  | string  | linea 20, columna 13
+
+      [bloque 2]
+        y1              | VARIABLE  | int     | linea 23, columna 11
+        ch33            | VARIABLE  | char    | linea 31, columna 12
+
+        [bloque 3]
+          y               | VARIABLE  | int     | linea 26, columna 12
+          ch33            | VARIABLE  | char    | linea 27, columna 13
+
+      [bloque 4]
+        y2              | VARIABLE  | int     | linea 35, columna 11
+        str2            | VARIABLE  | string  | linea 36, columna 14
+
+        [bloque 5]
+          (sin declaraciones)
+
+          [for 6]
+            numSS           | VARIABLE  | int     | linea 40, columna 19
+
+            [bloque 7]
+              (sin declaraciones)
+
+      [bloque 8]
+        (sin declaraciones)
+
+      [bloque 9]
+        (sin declaraciones)
+
+      [bloque 10]
+        (sin declaraciones)
+
+  [funcion _func2_]
+    _b1_            | PARAMETRO | float   | linea 64, columna 24
+    _i1_            | PARAMETRO | int     | linea 64, columna 34
+
+    [bloque 11]
+      j               | VARIABLE  | int     | linea 65, columna 10
+
+  [funcion _func3_]
+    (sin declaraciones)
+
+    [bloque 12]
+      _b1_            | VARIABLE  | string  | linea 70, columna 13
+
+  [principal]
+    (sin declaraciones)
+
+    [bloque 13]
+      miChar          | VARIABLE  | char    | linea 77, columna 11
+      str1            | VARIABLE  | string  | linea 78, columna 13
+      fl1             | VARIABLE  | float   | linea 79, columna 12
+      in1             | VARIABLE  | int     | linea 80, columna 10
+      bl0             | VARIABLE  | boolean | linea 81, columna 14
+      _x50_           | ARREGLO   | int     | linea 82, columna 10 | tamano 2
+

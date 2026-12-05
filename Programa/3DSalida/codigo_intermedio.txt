@@ -1,0 +1,243 @@
+==== CODIGO INTERMEDIO (tres direcciones) ====
+
+float_func1:
+    t1 = "Hola"
+    sss = t1
+    t2 = 20
+    t3 = 21
+    t4 = t2 + t3
+    numero = t4
+    t5 = 'a'
+    letra = t5
+    t6 = numero
+    t7 = t6 + 1
+    numero = t7
+    t8 = 10
+    t9 = t6 * t8
+    t10 = 24
+    t11 = 44
+    t12 = 88
+    t13 = t11 ^ t12
+    t14 = numero
+    t15 = t14 - 1
+    numero = t15
+    t16 = t13 % t14
+    t17 = t10 // t16
+    t18 = t9 + t17
+    g = t18
+    t19 = 4.4
+    t20 = letra
+    t21 = 'b'
+    param t20
+    param t21
+    t22 = call func1, 2
+    t23 = t19 * t22
+    t24 = 9.9
+    t25 = t23 / t24
+    t26 = 6.7
+    t27 = t25 - t26
+    h = t27
+    t28 = numero
+    write t28
+    t29 = -0.01
+    ff = t29
+    t30 = '!'
+    _miChar_ = t30
+    t31 = -1
+    _x30_ = t31
+    t32 = false
+    _x40_ = t32
+    t33 = 4
+    _x50_[0] = t33
+    t34 = 5
+    _x50_[1] = t34
+    t35 = 1
+    t36 = 0
+    t37 = t35 + t36
+    t38 = -9999
+    _x50_[t37] = t38
+    t39 = 5.5
+    _x502_[0] = t39
+    t40 = 6.4
+    _x502_[1] = t40
+    t41 = 7.7
+    _x502_[2] = t41
+    t42 = 8.8
+    _x502_[3] = t42
+    t43 = "1****"
+    write t43
+    t44 = _x30_
+    t45 = 2
+    t46 = t44 - t45
+    t47 = _x502_[t46]
+    t48 = letra
+    t49 = 'c'
+    param t48
+    param t49
+    t50 = call func1, 2
+    t51 = t47 * t50
+    ff = t51
+    t52 = "Hola a todos los que estʃ:a:ʅ haciendo un compilador nuevo¿:n"
+    _x503_ = t52
+    t53 = _x503_
+    write t53
+    t54 = numero
+    t55 = 45
+    t56 = t54 <= t55
+    t57 = ff
+    t58 = 5.6
+    t59 = t57 > t58
+    t60 = t56 && t59
+    if t60 goto L11
+    goto L12
+L11:
+    t61 = "2****"
+    write t61
+    t62 = ff
+    t63 = 5.6
+    t64 = t62 > t63
+    t65 = numero
+    t66 = 45
+    t67 = t65 > t66
+    t68 = t64 || t67
+    t69 = ! t68
+    if t69 goto L2
+    goto L3
+L2:
+    t70 = 'a'
+    ch33 = t70
+    t71 = "22****22"
+    write t71
+L3:
+L1:
+    t72 = "2****"
+    write t72
+    t73 = 'a'
+    ch33 = t73
+    goto L10
+L12:
+    t74 = 44.55
+    t75 = ff
+    t76 = t74 < t75
+    if t76 goto L13
+    goto L14
+L13:
+    t77 = "3****"
+    write t77
+    t78 = 45
+    y2 = t78
+    t79 = "dddfffddd"
+    str2 = t79
+L4:
+    t80 = false
+    t81 = _x40_
+    t82 = t80 && t81
+    if t82 goto L5
+    goto L6
+L5:
+    t83 = _x503_
+    write t83
+    t84 = "4!!!!!!!!!!!!!!!!!"
+    write t84
+    t85 = 0
+    numSS = t85
+L7:
+    t86 = numSS
+    t87 = 7
+    t88 = t86 < t87
+    if t88 goto L8
+    goto L9
+L8:
+    t91 = numSS
+    write t91
+    t89 = numSS
+    t90 = t89 + 1
+    numSS = t90
+    goto L7
+L9:
+    t92 = "4!!!!!!!!!!!!!!!!!"
+    write t92
+    goto L4
+L6:
+    t93 = "3****"
+    write t93
+    goto L10
+L14:
+    t94 = "4****"
+    write t94
+L10:
+    t95 = 444.555
+    t96 = ff
+    t97 = t95 < t96
+    if t97 goto L16
+    goto L17
+L16:
+    t98 = "5****"
+    write t98
+    goto L15
+L17:
+    t99 = "6****"
+    write t99
+L15:
+    t100 = "Hola mundo"
+    write t100
+    t101 = -5.6
+    t102 = ff
+    t103 = t101 / t102
+    t104 = letra
+    t105 = 'd'
+    param t104
+    param t105
+    t106 = call func1, 2
+    t107 = t103 * t106
+    return t107
+float_func1_end:
+
+int__func2_:
+    t108 = _i1_
+    return t108
+int__func2__end:
+
+boolean__func3_:
+    t109 = true
+    return t109
+boolean__func3__end:
+
+void_principal:
+    t110 = '!'
+    miChar = t110
+    t111 = "Mi string 1"
+    str1 = t111
+    t112 = 56.6
+    fl1 = t112
+    t113 = 10
+    in1 = t113
+    t114 = 6.7
+    t115 = 8.9
+    t116 = t114 != t115
+    bl0 = t116
+    t117 = 4
+    _x50_[0] = t117
+    t118 = 5
+    _x50_[1] = t118
+    t119 = 0
+    t120 = miChar
+    t121 = 'e'
+    param t120
+    param t121
+    t122 = call func1, 2
+    t123 = 5.5
+    t124 = t122 * t123
+    t125 = in1
+    t126 = 0
+    t127 = _x50_[t126]
+    t128 = t125 // t127
+    param t124
+    param t128
+    t129 = call _func2_, 2
+    t130 = t119 + t129
+    t131 = 0
+    t132 = t130 + t131
+    in1 = t132
+void_principal_end:
+

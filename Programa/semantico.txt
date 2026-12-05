@@ -1,0 +1,110 @@
+ 
+val int numero» val boolean valBool»
+val float numeroF Ͱ -0.01»
+float func1 є: char x22,char x23 :э  ¿: | semantico borrar parametro
+	val string sssͰ"Hola"»
+	val int g» val char letra»
+	g Ͱ numero + 10» | semantico inicializacion
+	numero Ͱ 10 * g / 18» | semantico
+	numero Ͱ numero» | confirmacion de error negativo
+	letra Ͱ 'x'» | semantico asignacion tipo
+	letra Ͱ 'b'» | semantico no existente
+	write є: numero :э »
+	write є: 1.1 :э » | semantico tipo imprime
+	read є: numeroF :э » | semantico tipo lee
+	val int numS Ͱ numero - 1 * numero + numero »
+	write є: numS :э »
+
+	val float ff Ͱ-0.01» 
+	val char x24Ͱ'a'» ¡ semantico x22 duplicado !
+	val char _miChar_Ͱ'!' »
+	val char _miChar2_Ͱ'!'» 
+	val int _x30_Ͱ-1»
+	val boolean _x40_Ͱfalse»
+	val int _x50_ʃ:2:ʅ Ͱ ¿:4,5:?» | semantico tipo
+	val float _x502_ʃ:3:ʅ Ͱ ¿:5.5,6.4,7.2:?» | semantico, tamaño
+	val string _x60_Ͱ"Hola a todos los que estʃ:a:ʅ haciendo un compilador nuevo¿:n"»
+	_x30_ Ͱ _x30_++»| semantico
+	
+	if є: є:ʃ:g:ʅ<=ʃ:45:ʅ:э λ є:ʃ:ff:ʅ>ʃ:5.6:ʅ:э :э  ¿:  | semantico x22, var cambiar por numeroF
+		val int y»
+		x22Ͱ _miChar_»
+		val char ch33Ͱ'a'»
+	 :?
+	else ¿: 
+		val int y» | semantico no error duplicado en if-else
+		val int numero1» | semantico global
+		val string str2Ͱ"sdff"»
+
+		while є:valBool»:э  ¿: write є: g :э » numero Ͱ 33»  ff Ͱ-0.02 * -3.7»  :?  | semantico condicion
+	
+		if є: є:ʃ:false:ʅ != ʃ:true:ʅ:э θ є:ʃ:ff:ʅ>ʃ:5.6:ʅ:э :э  ¿:  | semantico diferente logico
+			val int y2»
+			numeroͰ10»
+			val char x222Ͱ'a'» | semantico por jerarquia
+		:?
+		elif є: ʃ:4.5:ʅ < ʃ:numeroF:ʅ:э¿:
+			for є: numS Ͱ 0 » ʃ:numS:ʅ < ʃ:10:ʅ » numS++:э¿: | semantico numS ya existe
+				writeє:numS:э»
+			:?
+		:?
+
+	 :?
+	
+	write є: "Hola mundo" :э »
+
+	read є: g :э » | semantico tipo
+	return -5.6»| cambio en retorno genera semantico
+	 read є: g :э » | semantico ?
+ :?  
+
+ boolean _func2_  є: boolean _b1_, int _i1_ :э   ¿: 
+	return false» | semantico generar error por ausencia, con -5.6 y con i1
+	val int j » 
+  :?  
+
+boolean _func3_  є:  :э   ¿:  | semantico string
+	val boolean _b1_»
+	return _b1_» 
+  :?
+
+boolean _func5_  є: boolean b1:э   ¿: 
+	val int j »
+	return true» 
+  :? 
+
+  boolean _func6_  є: boolean b1:э   ¿:  | semantico funcion repetida
+	val int j » 
+	if є: true :э  ¿:
+		val int y»
+		val char ch33Ͱ'a'»
+	 :?
+	return true»
+  :? 
+
+void principal є::э  ¿: 
+¡
+     omentario 1
+!
+	val char miCharͰ'!'»
+	val char miChar2Ͱ'!'» 
+	val string str1Ͱ"Mi string 1"»
+	val float fl1» val int gͰ566»
+	val float fl3Ͱ56.6» | semantico fl1
+	val int in1Ͱg-- - -14 % numero++ + 7 / 15 * -3050 ^ 10//3» | semantico fl1, in1, semantico division
+	val float fl2Ͱ3.7 + fl1 + 10.1 + є: 45.6 * 7.6 :э » | semantico literal 76, potencia
+	
+|comentario 2
+	val float arrʃ:2:ʅ Ͱ ¿:4.4,5.5:?»
+	arr ʃ:67+g:ʅ Ͱ 10.1 - arrʃ:67+g:ʅ * func1  є: miChar, 'a' :э » | semantico func1, retorno func1, tipo arreglo
+	fl1 Ͱ 4.5 * fl1 + -0.005» | semantico miChar
+	_func2_ є: _func5_ є: true :э , 2 :э » | semantico miFunc,  _func2_ (_func5_)
+	val boolean bl0 Ͱ ʃ:6.7:ʅ != ʃ:8.9:ʅ» | ok
+	bl0 Ͱ ʃ:true:ʅ == ʃ:ʃ:5:ʅ > ʃ:4:ʅ:ʅ» | ok
+	val boolean bl1 Ͱ є:ʃ:in1:ʅ >= ʃ:g:ʅ:э θ є:Σ є: ʃ:_func2_ є: false,in1 :э:ʅ  == ʃ:false:ʅ :э:э » | semantico in1 >= fl1, func2
+
+ 	while є: є:ʃ:fl1++:ʅ > ʃ:12.2:ʅ:э λ є:Σ є:ʃ:12:ʅ <= ʃ:34+35:ʅ :э:э  :э¿: | semantico arr
+        val int _i_»
+	:?
+ 
+ :? 
